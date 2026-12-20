@@ -46,7 +46,9 @@ exports.getComments = async (req, res) => {
 
         const comments = await Comment.find({
             post: req.params.id
-        }).sort({ createdAt: -1 });
+        })
+            .populate("author", "name avatar")
+            .sort({ createdAt: -1 });
 
         return res.status(200).json(comments);
 

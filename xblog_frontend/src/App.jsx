@@ -9,6 +9,8 @@ import Login from "./pages/Login";
 import Profile from "./components/Profile";
 import Dashboard from "./components/Dashboard";
 import CreatePost from "./pages/CreatePost";
+import EditPost from "./pages/EditPost";
+import ViewPost from "./pages/ViewPost";
 
 
 
@@ -26,6 +28,8 @@ function App() {
           <Route path="/profile" element={<Profile />} />
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/create" element={<CreatePost />} />
+          <Route path="/edit/:id" element={<EditPost />} />
+          <Route path="/posts/:id" element={<ViewPost />} />
         </Routes>
       </BrowserRouter>
     </AuthProvider>

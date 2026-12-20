@@ -7,27 +7,28 @@ function Dashboard() {
     const [posts, setPosts] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
+    const [deletingId, setDeletingId] = useState(null);
 
     const navigate = useNavigate();
 
+    const fetchMyPosts = async () => {
+        try {
+            setLoading(true);
+            setError("");
+
+            const response = await api.get("/users/me/posts");
+            setPosts(response.data);
+        } catch (err) {
+            setError(
+                err.response?.data?.message ||
+                "Unable to fetch your posts."
+            );
+        } finally {
+            setLoading(false);
+        }
+    };
 
     useEffect(() => {
-        const fetchMyPosts = async () => {
-            try {
-                setLoading(true);
-
-                const response = await api.get("/users/me/posts");
-
-                setPosts(response.data);
-            } catch (err) {
-                setError(
-                    err.response?.data?.message ||
-                    "Unable to fetch your posts."
-                );
-            } finally {
-                setLoading(false);
-            }
-        };
         fetchMyPosts();
     }, []);
 
@@ -39,6 +40,9 @@ function Dashboard() {
         if (!confirmDelete) return;
 
         try {
+            setDeletingId(id);
+            setError("");
+
             await api.delete(`/posts/${id}`);
 
             setPosts((previousPosts) =>
@@ -49,6 +53,8 @@ function Dashboard() {
                 err.response?.data?.message ||
                 "Unable to delete post."
             );
+        } finally {
+            setDeletingId(null);
         }
     };
 
@@ -70,7 +76,14 @@ function Dashboard() {
                 </button>
             </div>
 
-            {error && <p className="error-message">{error}</p>}
+            {error && (
+                <div className="error-message">
+                    <p>{error}</p>
+                    <button onClick={fetchMyPosts}>
+                        Retry
+                    </button>
+                </div>
+            )}
 
             {posts.length === 0 ? (
                 <p>No posts found.</p>
@@ -85,8 +98,17 @@ function Dashboard() {
 
                             <p>{post.content}</p>
 
-                            <div className="dashboard-actions">
+                            {post.tags?.length > 0 && (
+                                <div className="post-tags">
+                                    {post.tags.map((tag, index) => (
+                                        <span key={`${tag}-${index}`}>
+                                            #{tag}{" "}
+                                        </span>
+                                    ))}
+                                </div>
+                            )}
 
+                            <div className="dashboard-actions">
                                 <Link to={`/posts/${post._id}`}>
                                     View
                                 </Link>
@@ -97,13 +119,15 @@ function Dashboard() {
 
                                 <button
                                     type="button"
+                                    disabled={deletingId === post._id}
                                     onClick={() =>
                                         handleDelete(post._id)
                                     }
                                 >
-                                    Delete
+                                    {deletingId === post._id
+                                        ? "Deleting..."
+                                        : "Delete"}
                                 </button>
-
                             </div>
                         </div>
                     ))}
